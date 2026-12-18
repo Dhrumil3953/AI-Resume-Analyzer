@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background Glow -->
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+    
+    <!-- Primary Gradients -->
+    <linearGradient id="primaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+  </defs>
+
+  <!-- Ambient light -->
+  <circle cx="64" cy="64" r="60" fill="url(#bgGlow)" />
+  <circle cx="64" cy="64" r="54" fill="#0b0f19" stroke="url(#primaryGrad)" stroke-width="6" />
+
+  <!-- Neural pathways -->
+  <path d="M40 64 L52 64 M76 64 L88 64 M64 40 L64 52 M64 76 L64 88 M48 48 L56 56 M72 72 L80 80 M72 48 L56 64 M56 72 L48 80" stroke="url(#cyanGrad)" stroke-width="3.5" stroke-linecap="round" />
+  
+  <!-- Tech core nodes -->
+  <circle cx="40" cy="64" r="6" fill="#3b82f6" />
+  <circle cx="88" cy="64" r="6" fill="#a855f7" />
+  <circle cx="64" cy="40" r="6" fill="#06b6d4" />
+  <circle cx="64" cy="88" r="6" fill="#6366f1" />
+  
+  <!-- Outer secondary clusters -->
+  <circle cx="48" cy="48" r="4.5" fill="#a855f7" />
+  <circle cx="80" cy="80" r="4.5" fill="#3b82f6" />
+  <circle cx="72" cy="48" r="4.5" fill="#6366f1" />
+  <circle cx="48" cy="80" r="4.5" fill="#06b6d4" />
+  
+  <!-- Central Search Magnifier -->
+  <circle cx="64" cy="64" r="14" fill="none" stroke="url(#primaryGrad)" stroke-width="4.5" />
+  <path d="M74 74 L92 92" stroke="url(#primaryGrad)" stroke-width="6" stroke-linecap="round" />
+  <circle cx="64" cy="64" r="7" fill="#6366f1" opacity="0.85" />
+</svg>

@@ -1,0 +1,25 @@
+
+# Private configuration
+/config/db.php
+/config/mail.php
+
+# Uploaded personal resumes
+/uploads/resumes/*
+!/uploads/resumes/.gitkeep
+
+# Dependencies
+/vendor/
+/composer.phar
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Temporary diagnostic file
+/test_smtp.php
+
+# Editor files
+.vscode/
+.DS_Store
+Thumbs.db

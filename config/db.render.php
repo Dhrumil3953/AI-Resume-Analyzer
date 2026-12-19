@@ -1,4 +1,3 @@
-
 <?php
 
 $db_host = getenv('DB_HOST');
@@ -48,5 +47,3 @@ if (!mysqli_real_connect(
 }
 
 mysqli_set_charset($conn, "utf8mb4");
-
-?>

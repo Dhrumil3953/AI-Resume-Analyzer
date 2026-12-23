@@ -496,96 +496,84 @@ function is_valid_resume_content($text) {
 /**
  * Send OTP via Email using PHPMailer
  */
-function send_otp_email($to_email, $to_name, $otp) {
-    // Load SMTP values if mail config exists
-    $mail_config_path = __DIR__ . '/../config/mail.php';
-    if (file_exists($mail_config_path)) {
-        require_once $mail_config_path;
-    }
-    
-    // Set default constants if not defined
-    if (!defined('SMTP_HOST')) define('SMTP_HOST', 'smtp.gmail.com');
-    if (!defined('SMTP_PORT')) define('SMTP_PORT', 587);
-    if (!defined('SMTP_SECURE')) define('SMTP_SECURE', 'tls');
-    if (!defined('SMTP_USER')) define('SMTP_USER', 'your-email@gmail.com');
-    if (!defined('SMTP_PASS')) define('SMTP_PASS', 'your-app-password');
-    if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', 'noreply@airesumeanalyzer.com');
-    if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', 'AI Resume Analyzer');
 
-    // If SMTP credentials are placeholders, fallback to simulate email dispatch without sending via SMTP
-    if (
-        SMTP_USER === 'your-email@gmail.com' || 
-        SMTP_PASS === 'your-app-password' || 
-        SMTP_USER === 'yourname@gmail.com' || 
-        SMTP_PASS === 'your-gmail-app-password'
-    ) {
-        // Log locally
-        error_log("OTP simulated email sent to $to_email with OTP: $otp");
+/**
+ * Send OTP via Brevo SMTP using PHPMailer
+ */
+function send_otp_email($to_email, $to_name, $otp) {
+
+    // Read SMTP settings from Render Environment Variables
+    $smtp_host = getenv('SMTP_HOST') ?: 'smtp-relay.brevo.com';
+    $smtp_port = (int)(getenv('SMTP_PORT') ?: 587);
+    $smtp_user = getenv('SMTP_USER');
+    $smtp_pass = getenv('SMTP_PASS');
+    $smtp_from_email = getenv('SMTP_FROM_EMAIL');
+    $smtp_from_name = getenv('SMTP_FROM_NAME') ?: 'AI Resume Analyzer';
+
+    // Stop if required settings are missing
+    if (!$smtp_user || !$smtp_pass || !$smtp_from_email) {
+        error_log("Brevo SMTP configuration is incomplete.");
+
         return [
-            'status' => 'simulated',
-            'message' => 'Dev Sandbox Mode: Simulated sending (placeholder credentials). OTP displayed on screen.'
+            'status' => 'failed',
+            'message' => 'Email service is not configured. Please contact support.'
         ];
     }
 
     $mail = new PHPMailer(true);
 
     try {
-        // Server settings
+        // Brevo SMTP configuration
         $mail->isSMTP();
-        $mail->Host       = SMTP_HOST;
-        $mail->SMTPAuth   = true;
-        $mail->Username   = SMTP_USER;
-        $mail->Password   = SMTP_PASS;
-        $mail->SMTPSecure = SMTP_SECURE === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = SMTP_PORT;
+        $mail->Host = $smtp_host;
+        $mail->SMTPAuth = true;
+        $mail->Username = $smtp_user;
+        $mail->Password = $smtp_pass;
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = $smtp_port;
 
-        // Recipients
-        $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
+        // Sender and recipient
+        $mail->setFrom($smtp_from_email, $smtp_from_name);
         $mail->addAddress($to_email, $to_name);
 
-        // Content
+        // Email content
         $mail->isHTML(true);
-        $mail->Subject = 'Verify Your Registration - OTP Verification';
-        
-        // Designing a premium HTML email body
-        $mail->Body    = "
-            <div style='font-family: Arial, sans-serif; background-color: #f4f5f6; padding: 30px; font-size: 16px; color: #333;'>
-                <div style='max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);'>
-                    <div style='background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); padding: 25px; text-align: center; color: white;'>
-                        <h2 style='margin: 0; font-size: 24px; font-weight: bold;'>AI Resume Analyzer</h2>
-                        <p style='margin: 5px 0 0 0; opacity: 0.8;'>Verification Code Required</p>
-                    </div>
-                    <div style='padding: 30px;'>
-                        <p>Hello <strong>" . htmlspecialchars($to_name) . "</strong>,</p>
-                        <p>Thank you for registering at AI Resume Analyzer. Please enter the following 6-digit OTP code to complete your signup process:</p>
-                        <div style='text-align: center; margin: 30px 0;'>
-                            <span style='display: inline-block; font-size: 32px; font-weight: bold; color: #6366f1; background-color: #f0fdf4; border: 2px dashed #10b981; padding: 12px 28px; border-radius: 6px; letter-spacing: 5px;'>" . htmlspecialchars($otp) . "</span>
-                        </div>
-                        <p style='color: #ef4444; font-size: 0.9em;'><strong>Note:</strong> This verification code is valid for 5 minutes only. Do not share this OTP with anyone.</p>
-                        <hr style='border: none; border-top: 1px solid #e2e8f0; margin: 25px 0;' />
-                        <p style='font-size: 0.85em; color: #94a3b8;'>If you did not initiate this request, you can safely ignore this email.</p>
-                    </div>
-                </div>
+        $mail->Subject = 'Verify Your Registration - AI Resume Analyzer';
+
+        $safe_name = htmlspecialchars($to_name, ENT_QUOTES, 'UTF-8');
+        $safe_otp = htmlspecialchars((string)$otp, ENT_QUOTES, 'UTF-8');
+
+        $mail->Body = "
+            <div style='font-family:Arial,sans-serif;padding:25px;color:#333;'>
+                <h2>AI Resume Analyzer</h2>
+                <p>Hello <strong>{$safe_name}</strong>,</p>
+                <p>Your registration verification OTP is:</p>
+                <h1 style='color:#6366f1;letter-spacing:6px;'>
+                    {$safe_otp}
+                </h1>
+                <p>This OTP is valid for 5 minutes.</p>
+                <p>Please do not share this code with anyone.</p>
             </div>
         ";
-        
-        $mail->AltBody = "Hello " . $to_name . ",\n\n" .
-                         "Please use the following OTP verification code to finish registering your account:\n\n" .
-                         $otp . "\n\n" .
-                         "This code is valid for 5 minutes.\n\n" .
-                         "Thank you,\n" .
-                         "AI Resume Analyzer Team";
 
+        $mail->AltBody =
+            "Hello {$to_name}, Your OTP is {$otp}. It is valid for 5 minutes.";
+
+        // Send email
         $mail->send();
+
         return [
             'status' => 'sent',
-            'message' => 'Email containing OTP sent successfully!'
+            'message' => 'OTP email sent successfully!'
         ];
-    } catch (Exception $e) {
-        error_log("Mail send failed: {$mail->ErrorInfo}");
+
+    } catch (\Throwable $e) {
+
+        error_log("Brevo SMTP error: " . $mail->ErrorInfo);
+
         return [
             'status' => 'failed',
-            'message' => "SMTP Error: {$mail->ErrorInfo}"
+            'message' => 'Unable to send OTP email. Please try again later.'
         ];
     }
 }
